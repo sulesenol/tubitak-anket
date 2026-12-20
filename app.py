@@ -4,18 +4,19 @@ import pandas as pd
 import streamlit as st
 
 
-# 1. Veri Tabanı İlklendirme
+# 1. Veri Tabanı İlklendirme (Eski Tabloyu Otomatik Tespit Edip Sıfırlayan Yapı)
 def init_db():
   conn = sqlite3.connect('anket_verileri.db')
   c = conn.cursor()
 
-  try:
-    c.execute('SELECT * FROM yanitlar LIMIT 1')
-    col_names = [description[0] for description in c.description]
-    if 'aicd_m8' not in col_names:
-      c.execute('DROP TABLE yanitlar')
-  except Exception:
-    pass
+  # Tablonun mevcut sütunlarını kontrol et
+  c.execute('PRAGMA table_info(yanitlar)')
+  columns = [row[1] for row in c.fetchall()]
+
+  # Eğer eski 9 soruluk tablo kalmışsa ve yeni sütunlar yoksa eski tabloyu sil
+  if columns and 'aicd_m8' not in columns:
+    c.execute('DROP TABLE yanitlar')
+    conn.commit()
 
   c.execute("""
         CREATE TABLE IF NOT EXISTS yanitlar (
@@ -341,53 +342,65 @@ with tab1:
         yalnizlik_ort = sum([y1, y2, y3, y4, y5, y6, y7, y8]) / 8.0
         kaygi_ort = sum([k1, k2, k3, k4]) / 4.0
 
-        # Veri Tabanına Kaydet
+        # Veri Tabanına Güvenli Kayıt (Hata Durumunda Tabloyu Otomatik Yeniler)
         conn = sqlite3.connect("anket_verileri.db")
         c = conn.cursor()
-        c.execute(
-            """
-                    INSERT INTO yanitlar (
-                        tarih, cinsiyet, sinif, yasam_duzeni, yz_kullandiniz_mi, yz_kendini_acma, yz_destek_alma,
-                        aicd_m1, aicd_m2, aicd_m3, aicd_m4, aicd_m5, aicd_m6, aicd_m7, aicd_m8, aicd_ort,
-                        yalnizlik_m1, yalnizlik_m2, yalnizlik_m3, yalnizlik_m4, yalnizlik_m5, yalnizlik_m6, yalnizlik_m7, yalnizlik_ort,
-                        kaygi_m1, kaygi_m2, kaygi_m3, kaygi_m4, kaygi_ort
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-            (
-                datetime.now().strftime("%Y-%m-%d %H:%M"),
-                cinsiyet,
-                sinif,
-                yasam_duzeni,
-                yz_kullanimi,
-                yz_kendini_acma,
-                yz_destek_alma,
-                aicd1,
-                aicd2,
-                aicd3,
-                aicd4,
-                aicd5,
-                aicd6,
-                aicd7,
-                aicd8,
-                aicd_ort,
-                y1,
-                y2,
-                y3,
-                y4,
-                y5,
-                y6,
-                y7,
-                y8,
-                yalnizlik_ort,
-                k1,
-                k2,
-                k3,
-                k4,
-                kaygi_ort,
-            ),
+
+        insert_query = """
+            INSERT INTO yanitlar (
+                tarih, cinsiyet, sinif, yasam_duzeni, yz_kullandiniz_mi, yz_kendini_acma, yz_destek_alma,
+                aicd_m1, aicd_m2, aicd_m3, aicd_m4, aicd_m5, aicd_m6, aicd_m7, aicd_m8, aicd_ort,
+                yalnizlik_m1, yalnizlik_m2, yalnizlik_m3, yalnizlik_m4, yalnizlik_m5, yalnizlik_m6, yalnizlik_m7, yalnizlik_m8, yalnizlik_ort,
+                kaygi_m1, kaygi_m2, kaygi_m3, kaygi_m4, kaygi_ort
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        data_tuple = (
+            datetime.now().strftime("%Y-%m-%d %H:%M"),
+            cinsiyet,
+            sinif,
+            yasam_duzeni,
+            yz_kullanimi,
+            yz_kendini_acma,
+            yz_destek_alma,
+            aicd1,
+            aicd2,
+            aicd3,
+            aicd4,
+            aicd5,
+            aicd6,
+            aicd7,
+            aicd8,
+            aicd_ort,
+            y1,
+            y2,
+            y3,
+            y4,
+            y5,
+            y6,
+            y7,
+            y8,
+            yalnizlik_ort,
+            k1,
+            k2,
+            k3,
+            k4,
+            kaygi_ort,
         )
-        conn.commit()
-        conn.close()
+
+        try:
+          c.execute(insert_query, data_tuple)
+          conn.commit()
+        except sqlite3.OperationalError:
+          c.execute("DROP TABLE IF EXISTS yanitlar")
+          conn.commit()
+          conn.close()
+          init_db()
+          conn = sqlite3.connect("anket_verileri.db")
+          c = conn.cursor()
+          c.execute(insert_query, data_tuple)
+          conn.commit()
+        finally:
+          conn.close()
 
         st.success(
             "✅ Ankete katılımınız başarıyla kaydedildi. Bilimsel"
