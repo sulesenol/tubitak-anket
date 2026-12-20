@@ -58,18 +58,18 @@ with tab1:
             yz_kullanimi = st.radio("4. Daha önce herhangi bir yapay zekâ sohbet botu (ChatGPT, Character.AI, Gemini, Snapchat AI vb.) kullandınız mı?:", ["Evet", "Hayır"])
             
             yz_kendini_acma = st.select_slider(
-            5. Soru (Düzeltilmiş):
-yz_kendini_acma = st.select_slider(
-    "5. Son 1 ay içinde yapay zekâ sohbet botlarını kişisel duygu ve endişelerinizi paylaşmak (duygusal kendini açma) amacıyla ne sıklıkla kullandınız?:",
-    options=[1, 2, 3, 4, 5],
-    format_func=lambda x: {1: "1: Hiçbir zaman", 2: "2: Nadiren", 3: "3: Bazen", 4: "4: Sık sık", 5: "5: Her gün / Neredeyse her gün"}[x]
+           # 5. Soru (Düzeltilmiş):
+           yz_kendini_acma = st.select_slider(
+              "5. Son 1 ay içinde yapay zekâ sohbet botlarını kişisel duygu ve endişelerinizi paylaşmak (duygusal kendini açma) amacıyla ne sıklıkla kullandınız?:",
+              options=[1, 2, 3, 4, 5],
+              format_func=lambda x: {1: "1: Hiçbir zaman", 2: "2: Nadiren", 3: "3: Bazen", 4: "4: Sık sık", 5: "5: Her gün / Neredeyse her gün"}[x]
 )
 
-6. Soru (Düzeltilmiş):
-yz_destek_alma = st.select_slider(
-    "6. Olumsuz bir duygu (üzüntü, kaygı, stres) yaşadığınızda destek veya tavsiye almak amacıyla yapay zekâ botlarına ne sıklıkla başvurdunuz?:",
-    options=[1, 2, 3, 4, 5],
-    format_func=lambda x: {1: "1: Hiçbir zaman", 2: "2: Nadiren", 3: "3: Bazen", 4: "4: Sık sık", 5: "5: Her gün / Neredeyse her gün"}[x]
+# 6. Soru (Düzeltilmiş):
+          yz_destek_alma = st.select_slider(
+             "6. Olumsuz bir duygu (üzüntü, kaygı, stres) yaşadığınızda destek veya tavsiye almak amacıyla yapay zekâ botlarına ne sıklıkla başvurdunuz?:",
+              options=[1, 2, 3, 4, 5],
+              format_func=lambda x: {1: "1: Hiçbir zaman", 2: "2: Nadiren", 3: "3: Bazen", 4: "4: Sık sık", 5: "5: Her gün / Neredeyse her gün"}[x]
 )
             
             st.markdown("---")
