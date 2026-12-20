@@ -3,10 +3,14 @@ import pandas as pd
 import sqlite3
 from datetime import datetime
 
-# 1. Veri Tabanı İlklendirme (20 Sorunun Tamamı İçin Veri Tablosu)
+# 1. Veri Tabanı İlklendirme (Eski Tabloyu Temizleyip Sıfırdan Oluşturur)
 def init_db():
     conn = sqlite3.connect('anket_verileri.db')
     c = conn.cursor()
+    
+    # Sütun uyuşmazlığı hatasını önlemek için eski test tablosunu sıfırlıyoruz:
+    c.execute('DROP TABLE IF EXISTS yanitlar')
+    
     c.execute('''
         CREATE TABLE IF NOT EXISTS yanitlar (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -105,15 +109,16 @@ with tab1:
             submit = st.form_submit_button("Anketi Tamamla ve Kişisel Analizi Gör ✨")
             
         if submit:
-            aicd_ort = sum([aicd1, aicd2, aicd3, aicd4, aicd5, aicd6, aicd7, aicd8]) / 8.0
-            yalnizlik_ort = sum([y1, y2, y3, y4, y5, y6, y7, y8]) / 8.0
-            kaygi_ort = sum([k1, k2, k3, k4]) / 4.0
-            
-            # Veri Tabanına Kaydet
+           # Veri Tabanına Açık Sütun İsimleriyle Kaydet
             conn = sqlite3.connect('anket_verileri.db')
             c = conn.cursor()
             c.execute('''
-                INSERT INTO yanitlar VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO yanitlar (
+                    tarih, cinsiyet, sinif, yasam_duzeni, yz_kullandiniz_mi, yz_kendini_acma, yz_destek_alma,
+                    aicd_m1, aicd_m2, aicd_m3, aicd_m4, aicd_m5, aicd_m6, aicd_m7, aicd_m8, aicd_ort,
+                    yalnizlik_m1, yalnizlik_m2, yalnizlik_m3, yalnizlik_m4, yalnizlik_m5, yalnizlik_m6, yalnizlik_m7, yalnizlik_m8, yalnizlik_ort,
+                    kaygi_m1, kaygi_m2, kaygi_m3, kaygi_m4, kaygi_ort
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (datetime.now().strftime("%Y-%m-%d %H:%M"), cinsiyet, sinif, yasam_duzeni, yz_kullanimi, yz_kendini_acma, yz_destek_alma,
                   aicd1, aicd2, aicd3, aicd4, aicd5, aicd6, aicd7, aicd8, aicd_ort,
                   y1, y2, y3, y4, y5, y6, y7, y8, yalnizlik_ort,
